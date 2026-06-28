@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CyberSource REST Auth Demo</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">Node.js demo</p>
+      <h1>CyberSource REST API Authentication</h1>
+      <p>Select an auth method from the REST guide, build request headers, and optionally send a sandbox test payment
+        authorization.</p>
+    </header>
+
+    <section class="panel warning">
+      <strong>Local demo only.</strong> Credentials are sent to your local Node server. Do not deploy this sample as-is
+      or commit real keys.
+    </section>
+
+    <form id="auth-form" class="grid" enctype="multipart/form-data">
+      <section class="panel wide">
+        <h2>1. Choose authentication method</h2>
+        <div class="methods" role="radiogroup" aria-label="Authentication method">
+          <label class="method-card active" data-method-card="jwt-p12">
+            <input type="radio" name="authMethod" value="jwt-p12" checked />
+            <span class="method-title">JWT using P12 certificate</span>
+            <span class="method-desc">Signs a JWS with the private key extracted from a .p12 file.</span>
+          </label>
+
+          <label class="method-card" data-method-card="jwt-shared-secret">
+            <input type="radio" name="authMethod" value="jwt-shared-secret" />
+            <span class="method-title">JWT using shared secret</span>
+            <span class="method-desc">Signs a JWS with HS256/HS384/HS512 and a base64 shared secret.</span>
+          </label>
+
+          <label class="method-card" data-method-card="http-signature">
+            <input type="radio" name="authMethod" value="http-signature" />
+            <span class="method-title">HTTP Signature Security</span>
+            <span class="method-desc">Creates v-c-date, digest, and signature headers. Marked deprecating by
+              CyberSource.</span>
+          </label>
+
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. Request target</h2>
+        <label>
+          Host
+          <input name="host" id="host" value="apitest.cybersource.com" autocomplete="off" />
+        </label>
+        <label>
+          Method
+          <select name="method" id="method">
+            <option>POST</option>
+            <option>GET</option>
+            <option>PUT</option>
+            <option>PATCH</option>
+            <option>DELETE</option>
+          </select>
+        </label>
+        <label>
+          Resource path
+          <input name="resourcePath" id="resourcePath" value="/pts/v2/payments" autocomplete="off" />
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>3. Credentials</h2>
+        <label>
+          Merchant ID
+          <input name="merchantId" id="merchantId" placeholder="yourmerchantid" autocomplete="off" />
+        </label>
+        <label data-visible-for="jwt-shared-secret http-signature" hidden>
+          Key ID / Serial number
+          <input name="keyId" id="keyId" placeholder="key-id-from-business-center" autocomplete="off" />
+        </label>
+
+        <div class="jwt-only credential-block" data-visible-for="jwt-p12 jwt-shared-secret">
+          <label>
+            JWT algorithm
+            <select name="jwtAlgorithm" id="jwtAlgorithm"></select>
+          </label>
+          <label>
+            MLE response key ID <span class="muted">optional</span>
+            <input name="mleResponseKeyId" id="mleResponseKeyId" placeholder="v-c-response-mle-kid"
+              autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="credential-block" data-visible-for="jwt-p12">
+          <label>
+            P12 certificate file
+            <input type="file" name="p12File" id="p12File" accept=".p12,.pfx,application/x-pkcs12" />
+          </label>
+          <label>
+            P12 passphrase
+            <input type="password" name="p12Passphrase" id="p12Passphrase" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="p12-key-reference" data-visible-for="jwt-p12">
+          <p class="hint">
+            For JWT using P12, the server reads the Key ID from <code>friendlyName.serialNumber</code> inside the
+            uploaded P12 and uses it as the JWT <code>kid</code>.
+          </p>
+          <label>
+            Extracted Key ID <span class="muted">read-only reference</span>
+            <input id="extractedP12KeyId" readonly placeholder="Upload P12 and enter passphrase to load" />
+          </label>
+          <p id="p12KeyIdStatus" class="hint status-text">Waiting for P12 file.</p>
+          <button type="button" id="inspect-p12" class="ghost">Reload Key ID from P12</button>
+        </div>
+
+        <div class="credential-block" data-visible-for="jwt-shared-secret http-signature">
+          <label>
+            Shared secret <span class="muted">base64</span>
+            <input type="password" name="sharedSecretBase64" id="sharedSecretBase64" autocomplete="off" />
+          </label>
+        </div>
+
+      </section>
+
+      <section class="panel wide">
+        <h2>4. JSON request body</h2>
+        <textarea name="requestBody" id="requestBody" spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="button" id="preview-button">Build auth preview</button>
+          <button type="button" id="send-button" class="secondary">Send sandbox request</button>
+          <button type="button" id="reset-body" class="ghost">Reset body</button>
+        </div>
+      </section>
+    </form>
+
+    <section class="panel wide results-panel">
+      <div class="results-heading">
+        <h2>Result</h2>
+        <button id="copy-result" class="ghost" type="button">Copy JSON</button>
+      </div>
+      <pre id="result">Select a method, enter credentials, then build an auth preview.</pre>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
